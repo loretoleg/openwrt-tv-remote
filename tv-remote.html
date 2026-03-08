@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Control TV</title>
+<title>TV Remote</title>
 <!-- Carga la configuración del usuario — único archivo que se edita -->
 <script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -218,7 +218,7 @@
 
 <div class="remote">
 
-  <div class="tv-label">Control TV</div>
+  <div class="tv-label">TV Remote</div>
 
   <!-- Power + Input -->
   <div class="row-top">
@@ -238,7 +238,7 @@
 
   <div class="divider"></div>
 
-  <!-- Vol + Canal -->
+  <!-- Vol + Ch -->
   <div class="row-volch">
     <div class="col-volch">
       <div class="col-label">Vol</div>
@@ -246,7 +246,7 @@
       <button class="btn btn-volch btn-vol-dn" onclick="sendCmd('AAAAAQAAAAEAAAATAw==')">－</button>
     </div>
     <div class="col-volch">
-      <div class="col-label">Canal</div>
+      <div class="col-label">Ch</div>
       <button class="btn btn-volch btn-ch-up" onclick="sendCmd('AAAAAQAAAAEAAAAQAw==')">▲</button>
       <button class="btn btn-volch btn-ch-dn" onclick="sendCmd('AAAAAQAAAAEAAAARAw==')">▼</button>
     </div>
@@ -257,7 +257,7 @@
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
       <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
     </svg>
-    Silencio
+    Mute
   </button>
 
   <div class="divider"></div>
@@ -279,20 +279,20 @@
 
   <div class="divider"></div>
 
-  <!-- Inicio + Regresar -->
+  <!-- Home + Back -->
   <div class="row-bottom">
     <button class="btn btn-bottom" onclick="sendCmd('AAAAAQAAAAEAAABgAw==')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
         <polyline points="9 21 9 12 15 12 15 21"/>
       </svg>
-      Inicio
+      Home
     </button>
     <button class="btn btn-bottom" onclick="sendCmd('AAAAAgAAAJcAAAAjAw==')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="15 18 9 12 15 6"/>
       </svg>
-      Regresar
+      Back
     </button>
   </div>
 
@@ -302,10 +302,10 @@
 
 <script>
   // ── Protocolo Sony Bravia (IRCC + REST API) ──────────────────────────
-  // Para adaptar a otra marca, reemplaza las funciones sendCmd y sendPower
-  // con el protocolo correspondiente (ej: Samsung usa websockets,
-  // LG usa SSAP, Philips usa JointSpace).
-  // CONFIG.tv_ip, CONFIG.psk y CONFIG.tv_mac siempre estarán disponibles.
+  // To adapt to another brand, replace the sendCmd and sendPower functions
+  // with the corresponding protocol (e.g. Samsung uses websockets,
+  // LG uses SSAP, Philips uses JointSpace).
+  // CONFIG.tv_ip, CONFIG.psk and CONFIG.tv_mac will always be available.
   // ─────────────────────────────────────────────────────────────────────
 
   let toastTimer;
@@ -341,9 +341,9 @@
   async function sendWOL() {
     try {
       const res = await fetch('/cgi-bin/wol', { method: 'POST', signal: AbortSignal.timeout(4000) });
-      showToast(res.ok ? 'Encendiendo... ✓' : 'Error WOL', res.ok ? 'ok' : 'err');
+      showToast(res.ok ? 'Turning on... ✓' : 'WOL Error', res.ok ? 'ok' : 'err');
     } catch {
-      showToast('No se pudo encender', 'err');
+      showToast('Could not turn on', 'err');
     }
   }
 
@@ -367,9 +367,9 @@
         body,
         signal: AbortSignal.timeout(4000)
       });
-      showToast(res.ok ? 'Listo ✓' : 'Error ' + res.status, res.ok ? 'ok' : 'err');
+      showToast(res.ok ? 'Done ✓' : 'Error ' + res.status, res.ok ? 'ok' : 'err');
     } catch {
-      showToast('TV no conectada', 'err');
+      showToast('TV unreachable', 'err');
     }
   }
 </script>

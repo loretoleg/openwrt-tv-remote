@@ -1,71 +1,71 @@
-# 📺 TV Remote — OpenWrt Router Hosted
+# 📺 openwrt-tv-remote
 
-Control remoto web hosteado directamente en tu router OpenWrt. Sin PC, sin nube, sin Docker. Accesible desde cualquier dispositivo en tu red local.
+A web-based TV remote hosted on your OpenWrt router. No cloud, no PC required.
 
-> ⚠️ **Compatibilidad actual: Sony Bravia únicamente.**
-> Para otras marcas ver la sección [Adaptar a otra marca](#adaptar-a-otra-marca).
+> ⚠️ **Currently supports Sony Bravia only.**
+> For other brands see [Adapting to another brand](#adapting-to-another-brand).
 
 ---
 
-## Arquitectura
+## Architecture
 
 ```
-[Teléfono] ──HTTP──► [Router OpenWrt] ──IRCC/REST──► [TV Sony Bravia]
-                            │
-                        WOL (UDP) ──────────────────► [TV apagada]
+[Phone] ──HTTP──► [OpenWrt Router] ──IRCC/REST──► [Sony Bravia TV]
+                        │
+                    WOL (UDP) ──────────────────► [TV on standby]
 ```
 
 ---
 
-## Requisitos
+## Requirements
 
-- Router con **OpenWrt** (probado en GL-iNet GL-MT3000)
-- TV **Sony Bravia** con las siguientes opciones activadas:
-  - `Configuración → Red → Control remoto por dispositivo` → **ON**
-  - `Configuración → Red → Activación remota (WOL)` → **ON**
-  - `Configuración → Red → Pre-Shared Key` → define una clave (ej: `1234`)
+- Router running **OpenWrt** (tested on GL-iNet GL-MT3000)
+- **Sony Bravia** TV with the following settings enabled:
+  - `Settings → Network → Remote device settings` → **ON**
+  - `Settings → Network → Remote start (WOL)` → **ON**
+  - `Settings → Network → Pre-Shared Key` → set a key (e.g. `1234`)
 
 ---
 
-## Instalación
+## Setup
 
-### 1 — Edita `config.js`
+### 1 — Edit `config.js`
 
-Es el **único archivo que debes modificar**:
+This is the **only file you need to modify**:
 
 ```javascript
 const CONFIG = {
-  tv_ip:        '192.168.1.100',     // IP de tu TV
-  psk:          '1234',              // Pre-Shared Key configurada en la TV
-  tv_mac:       'AA:BB:CC:DD:EE:FF', // MAC de tu TV
-  router_ip:    '192.168.1.1',       // IP de tu router
-  broadcast_ip: '192.168.1.255',     // Igual que router_ip pero con .255 al final
+  tv_ip:        '192.168.1.100',     // Your TV's IP address
+  psk:          '1234',              // Pre-Shared Key set on the TV
+  tv_mac:       'AA:BB:CC:DD:EE:FF', // Your TV's MAC address
+  router_ip:    '192.168.1.1',       // Your router's IP address
+  broadcast_ip: '192.168.1.255',     // Same as router_ip but with .255 at the end
 };
 ```
 
-> Sony: `Configuración → Red → Estado de la red` para ver IP y MAC de la TV.
+> On Sony: `Settings → Network → Network status` to find the TV's IP and MAC.
 
-### 2 — Instala
+### 2 — Run the setup script
 
 ```bash
 bash setup-router.sh
 ```
 
-Pedirá la contraseña SSH del router (la misma del panel web) y se encarga de todo.
+It will ask for your router's SSH password (same as the web panel) and handle everything automatically.
 
-### 3 — Abre en tu teléfono
+### 3 — Open on your phone
 
 ```
 http://<router_ip>/tv-remote.html
 ```
 
-💡 Guárdalo como acceso directo en la pantalla de inicio.
+💡 Save it as a home screen shortcut for easy access.
 
 ---
 
-## Actualizar
+## Updating
 
-Si cambias cualquier archivo, vuelve a correr:
+If you change any file, just re-run:
 
 ```bash
 bash setup-router.sh
@@ -73,55 +73,55 @@ bash setup-router.sh
 
 ---
 
-## Adaptar a otra marca
+## Adapting to another brand
 
-Modifica únicamente las funciones `sendCmd` y `sendPower` en `tv-remote.html`. El resto del proyecto (config, setup, WOL) no cambia.
+Only modify the `sendCmd` and `sendPower` functions in `tv-remote.html`. Everything else (config, setup script, WOL) stays the same.
 
-| Marca | Protocolo |
+| Brand | Protocol |
 |---|---|
 | **Sony Bravia** | IRCC + REST API ✅ |
-| Samsung | Websocket (puerto 8001/8002) |
-| LG | SSAP (puerto 3000) |
+| Samsung | WebSocket (port 8001/8002) |
+| LG | SSAP (port 3000) |
 | Philips | JointSpace REST API |
 
-Pregúntale a una IA: *"Tengo este repo. ¿Qué cambio mínimo necesito en `tv-remote.html` para que funcione con un TV [marca] [modelo]?"*
+Ask an AI: *"I have this repo. What is the minimum change I need in `tv-remote.html` to make it work with a [brand] [model] TV?"*
 
 ---
 
 ## Troubleshooting
 
-**Botones no responden** — Verifica que la TV está en la misma red y que el PSK en `config.js` es correcto.
+**Buttons not responding** — Check that the TV is on the same network and that the PSK in `config.js` is correct.
 
-**WOL no enciende la TV** — Verifica que "Activación remota" está ON en la configuración de la TV.
+**WOL not turning on the TV** — Make sure "Remote start" is enabled in the TV settings.
 
-**La página no carga** — Vuelve a correr `bash setup-router.sh`.
+**Page not loading** — Re-run `bash setup-router.sh`.
 
 ---
 
-## Referencia de comandos IRCC — Sony Bravia (RM-J1100)
+## IRCC Command Reference — Sony Bravia (RM-J1100)
 
 <details>
-<summary>Ver tabla completa</summary>
+<summary>View full table</summary>
 
-| Función | Código IRCC |
+| Function | IRCC Code |
 |---|---|
-| Apagar | `AAAAAQAAAAEAAAAvAw==` |
-| Encender | `AAAAAQAAAAEAAAAuAw==` |
-| Volumen + | `AAAAAQAAAAEAAAASAw==` |
-| Volumen - | `AAAAAQAAAAEAAAATAw==` |
-| Silencio | `AAAAAQAAAAEAAAAUAw==` |
-| Canal ▲ | `AAAAAQAAAAEAAAAQAw==` |
-| Canal ▼ | `AAAAAQAAAAEAAAARAw==` |
-| Arriba | `AAAAAQAAAAEAAAB0Aw==` |
-| Abajo | `AAAAAQAAAAEAAAB1Aw==` |
-| Izquierda | `AAAAAQAAAAEAAAA0Aw==` |
-| Derecha | `AAAAAQAAAAEAAAAzAw==` |
+| Power Off | `AAAAAQAAAAEAAAAvAw==` |
+| Power On | `AAAAAQAAAAEAAAAuAw==` |
+| Volume + | `AAAAAQAAAAEAAAASAw==` |
+| Volume - | `AAAAAQAAAAEAAAATAw==` |
+| Mute | `AAAAAQAAAAEAAAAUAw==` |
+| Channel ▲ | `AAAAAQAAAAEAAAAQAw==` |
+| Channel ▼ | `AAAAAQAAAAEAAAARAw==` |
+| Up | `AAAAAQAAAAEAAAB0Aw==` |
+| Down | `AAAAAQAAAAEAAAB1Aw==` |
+| Left | `AAAAAQAAAAEAAAA0Aw==` |
+| Right | `AAAAAQAAAAEAAAAzAw==` |
 | OK | `AAAAAQAAAAEAAABlAw==` |
-| Inicio | `AAAAAQAAAAEAAABgAw==` |
-| Regresar | `AAAAAgAAAJcAAAAjAw==` |
+| Home | `AAAAAQAAAAEAAABgAw==` |
+| Back | `AAAAAgAAAJcAAAAjAw==` |
 | Input | `AAAAAQAAAAEAAAAlAw==` |
 
-> Para obtener los códigos de tu modelo específico:
+> To get the full command list for your specific model:
 > ```bash
 > curl -X POST http://<tv_ip>/sony/system \
 >   -H "Content-Type: application/json" \
