@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Control TV</title>
+<!-- Carga la configuración del usuario — único archivo que se edita -->
+<script src="config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #e8e8e8;
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  .remote {
+    background: #f2f2f2;
+    border-radius: 36px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.8);
+    padding: 28px 22px 36px;
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .tv-label {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: #999;
+    text-transform: uppercase;
+  }
+
+  .btn {
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.1s, filter 0.1s;
+  }
+  .btn:active { transform: scale(0.91); filter: brightness(0.85); }
+
+  .row-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8px;
+  }
+
+  .btn-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.6);
+  }
+
+  .btn-power { background: #e8453c; color: #fff; }
+  .btn-input { background: #fff; color: #333; border: 1.5px solid #ddd; }
+  .btn-circle svg { width: 24px; height: 24px; }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #ccc, transparent);
+  }
+
+  .row-volch {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .col-volch {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .col-label {
+    font-size: 10px;
+    font-weight: 800;
+    color: #aaa;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .btn-volch {
+    width: 100%;
+    height: 58px;
+    border-radius: 14px;
+    font-size: 22px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.13), inset 0 1px 0 rgba(255,255,255,0.7);
+  }
+
+  .btn-vol-up  { background: #4caf7d; color: #fff; }
+  .btn-vol-dn  { background: #fff;    color: #444; border: 1.5px solid #ddd; }
+  .btn-ch-up   { background: #4a90d9; color: #fff; }
+  .btn-ch-dn   { background: #fff;    color: #444; border: 1.5px solid #ddd; }
+
+  .btn-mute {
+    width: 100%;
+    height: 52px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    background: #fff;
+    color: #888;
+    border: 1.5px solid #ddd;
+    gap: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  .dpad-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dpad-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-arrow {
+    width: 70px;
+    height: 58px;
+    border-radius: 14px;
+    font-size: 24px;
+    background: #fff;
+    color: #333;
+    border: 1.5px solid #ddd;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  .btn-ok {
+    width: 80px;
+    height: 58px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    background: #4a90d9;
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(74,144,217,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+
+  .row-bottom {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .btn-bottom {
+    width: 100px;
+    height: 52px;
+    border-radius: 26px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    gap: 6px;
+    background: #fff;
+    color: #555;
+    border: 1.5px solid #ddd;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  .btn-bottom svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: #222;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 11px 24px;
+    border-radius: 50px;
+    opacity: 0;
+    transition: transform 0.28s cubic-bezier(.34,1.4,.64,1), opacity 0.22s;
+    white-space: nowrap;
+    z-index: 999;
+    pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  #toast.ok   { background: #4caf7d; }
+  #toast.err  { background: #e8453c; }
+</style>
+</head>
+<body>
+
+<div class="remote">
+
+  <div class="tv-label">Control TV</div>
+
+  <!-- Power + Input -->
+  <div class="row-top">
+    <button class="btn btn-circle btn-power" onclick="sendPower()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+        <line x1="12" y1="2" x2="12" y2="12"/>
+      </svg>
+    </button>
+    <button class="btn btn-circle btn-input" onclick="sendCmd('AAAAAQAAAAEAAAAlAw==')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="7" width="20" height="14" rx="2"/>
+        <polyline points="16 2 12 7 8 2"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Vol + Canal -->
+  <div class="row-volch">
+    <div class="col-volch">
+      <div class="col-label">Vol</div>
+      <button class="btn btn-volch btn-vol-up" onclick="sendCmd('AAAAAQAAAAEAAAASAw==')">＋</button>
+      <button class="btn btn-volch btn-vol-dn" onclick="sendCmd('AAAAAQAAAAEAAAATAw==')">－</button>
+    </div>
+    <div class="col-volch">
+      <div class="col-label">Canal</div>
+      <button class="btn btn-volch btn-ch-up" onclick="sendCmd('AAAAAQAAAAEAAAAQAw==')">▲</button>
+      <button class="btn btn-volch btn-ch-dn" onclick="sendCmd('AAAAAQAAAAEAAAARAw==')">▼</button>
+    </div>
+  </div>
+
+  <button class="btn btn-mute" onclick="sendCmd('AAAAAQAAAAEAAAAUAw==')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+    </svg>
+    Silencio
+  </button>
+
+  <div class="divider"></div>
+
+  <!-- D-Pad -->
+  <div class="dpad-wrap">
+    <div class="dpad-row">
+      <button class="btn btn-arrow" onclick="sendCmd('AAAAAQAAAAEAAAB0Aw==')">▲</button>
+    </div>
+    <div class="dpad-row">
+      <button class="btn btn-arrow" onclick="sendCmd('AAAAAQAAAAEAAAA0Aw==')">◀</button>
+      <button class="btn btn-ok"    onclick="sendCmd('AAAAAQAAAAEAAABlAw==')">OK</button>
+      <button class="btn btn-arrow" onclick="sendCmd('AAAAAQAAAAEAAAAzAw==')">▶</button>
+    </div>
+    <div class="dpad-row">
+      <button class="btn btn-arrow" onclick="sendCmd('AAAAAQAAAAEAAAB1Aw==')">▼</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Inicio + Regresar -->
+  <div class="row-bottom">
+    <button class="btn btn-bottom" onclick="sendCmd('AAAAAQAAAAEAAABgAw==')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+        <polyline points="9 21 9 12 15 12 15 21"/>
+      </svg>
+      Inicio
+    </button>
+    <button class="btn btn-bottom" onclick="sendCmd('AAAAAgAAAJcAAAAjAw==')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Regresar
+    </button>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ── Protocolo Sony Bravia (IRCC + REST API) ──────────────────────────
+  // Para adaptar a otra marca, reemplaza las funciones sendCmd y sendPower
+  // con el protocolo correspondiente (ej: Samsung usa websockets,
+  // LG usa SSAP, Philips usa JointSpace).
+  // CONFIG.tv_ip, CONFIG.psk y CONFIG.tv_mac siempre estarán disponibles.
+  // ─────────────────────────────────────────────────────────────────────
+
+  let toastTimer;
+
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show ' + type;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = ''; }, 2000);
+  }
+
+  async function sendPower() {
+    try {
+      const statusRes = await fetch(`http://${CONFIG.tv_ip}/sony/system`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Auth-PSK': CONFIG.psk },
+        body: JSON.stringify({ method: 'getPowerStatus', id: 1, params: [], version: '1.0' }),
+        signal: AbortSignal.timeout(3000)
+      });
+      const data = await statusRes.json();
+      const isOn = data?.result?.[0]?.status === 'active';
+      if (isOn) {
+        await sendCmd('AAAAAQAAAAEAAAAvAw=='); // PowerOff
+      } else {
+        await sendWOL();
+      }
+    } catch {
+      await sendWOL();
+    }
+  }
+
+  async function sendWOL() {
+    try {
+      const res = await fetch('/cgi-bin/wol', { method: 'POST', signal: AbortSignal.timeout(4000) });
+      showToast(res.ok ? 'Encendiendo... ✓' : 'Error WOL', res.ok ? 'ok' : 'err');
+    } catch {
+      showToast('No se pudo encender', 'err');
+    }
+  }
+
+  async function sendCmd(irccCode) {
+    const body = `<?xml version="1.0"?>
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+  <s:Body>
+    <u:X_SendIRCC xmlns:u="urn:schemas-sony-com:service:IRCC:1">
+      <IRCCCode>${irccCode}</IRCCCode>
+    </u:X_SendIRCC>
+  </s:Body>
+</s:Envelope>`;
+    try {
+      const res = await fetch(`http://${CONFIG.tv_ip}/sony/IRCC`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/xml; charset=UTF-8',
+          'SOAPAction': '"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC"',
+          'X-Auth-PSK': CONFIG.psk
+        },
+        body,
+        signal: AbortSignal.timeout(4000)
+      });
+      showToast(res.ok ? 'Listo ✓' : 'Error ' + res.status, res.ok ? 'ok' : 'err');
+    } catch {
+      showToast('TV no conectada', 'err');
+    }
+  }
+</script>
+</body>
+</html>
