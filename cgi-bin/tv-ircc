@@ -1,0 +1,10 @@
+#!/bin/sh
+BODY=$(cat)
+echo 'Content-Type: text/xml'
+echo ''
+curl -s -X POST \
+  -H 'Content-Type: text/xml; charset=UTF-8' \
+  -H 'SOAPAction: "urn:schemas-sony-com:service:IRCC:1#X_SendIRCC"' \
+  -H 'X-Auth-PSK: 1234' \
+  --data "$BODY" \
+  "http://192.168.8.192/sony/IRCC"

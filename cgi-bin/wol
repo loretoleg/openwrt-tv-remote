@@ -1,0 +1,5 @@
+#!/bin/sh
+etherwake -i ra0 9C:D2:1E:BC:B9:8D
+echo "Content-Type: text/plain"
+echo ""
+echo "OK"

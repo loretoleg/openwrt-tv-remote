@@ -1,0 +1,9 @@
+#!/bin/sh
+read -n "${CONTENT_LENGTH}" BODY
+echo 'Content-Type: application/json'
+echo ''
+curl -s -X POST \
+  -H 'Content-Type: application/json' \
+  -H 'X-Auth-PSK: 1234' \
+  --data "$BODY" \
+  "http://192.168.8.192/sony/system"

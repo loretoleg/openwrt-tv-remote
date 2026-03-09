@@ -301,11 +301,9 @@
 <div id="toast"></div>
 
 <script>
-  // ── Protocolo Sony Bravia (IRCC + REST API) ──────────────────────────
-  // To adapt to another brand, replace the sendCmd and sendPower functions
-  // with the corresponding protocol (e.g. Samsung uses websockets,
-  // LG uses SSAP, Philips uses JointSpace).
-  // CONFIG.tv_ip, CONFIG.psk and CONFIG.tv_mac will always be available.
+  // ── Sony Bravia protocol (IRCC + REST API) ────────────────────────────
+  // All requests go to the router (/cgi-bin/tv-ircc and /cgi-bin/tv-system)
+  // which proxies them server-side to the TV, avoiding CORS restrictions.
   // ─────────────────────────────────────────────────────────────────────
 
   let toastTimer;
@@ -320,9 +318,10 @@
 
   async function sendPower() {
     try {
-      const statusRes = await fetch(`http://${CONFIG.tv_ip}/sony/system`, {
+      // Ask the router proxy for the TV's power status
+      const statusRes = await fetch('/cgi-bin/tv-system', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Auth-PSK': CONFIG.psk },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ method: 'getPowerStatus', id: 1, params: [], version: '1.0' }),
         signal: AbortSignal.timeout(3000)
       });
@@ -357,13 +356,10 @@
   </s:Body>
 </s:Envelope>`;
     try {
-      const res = await fetch(`http://${CONFIG.tv_ip}/sony/IRCC`, {
+      // POST to the router proxy instead of directly to the TV
+      const res = await fetch('/cgi-bin/tv-ircc', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'text/xml; charset=UTF-8',
-          'SOAPAction': '"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC"',
-          'X-Auth-PSK': CONFIG.psk
-        },
+        headers: { 'Content-Type': 'text/xml; charset=UTF-8' },
         body,
         signal: AbortSignal.timeout(4000)
       });
